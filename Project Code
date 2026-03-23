@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cloud Profiles · Enhanced Edition</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Light mode (default) */
+    :root {
+      --bg-gradient-start: #f4f9ff;
+      --bg-gradient-end: #e9f0fa;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --card-border: rgba(255, 255, 255, 0.6);
+      --header-bg: #0b2b44;
+      --header-gradient: radial-gradient(circle at 10% 20%, rgba(65, 150, 210, 0.2) 0%, rgba(10, 40, 60, 0.4) 100%);
+      --text-primary: #0a2f44;
+      --text-secondary: #1e293b;
+      --detail-bg: #f1f5f9;
+      --status-bg: #eef2ff;
+      --badge-bg: #e9f0f9;
+      --badge-text: #4a627a;
+      --btn-bg: #0f3b5c;
+      --btn-hover: #1c547c;
+      --shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+      --history-hover: #e2e8f0;
+      --border-light: #dfe8f0;
+    }
+
+    body.dark {
+      --bg-gradient-start: #0f172a;
+      --bg-gradient-end: #111827;
+      --card-bg: rgba(30, 41, 59, 0.96);
+      --card-border: rgba(71, 85, 105, 0.6);
+      --header-bg: #020617;
+      --header-gradient: radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.15) 0%, rgba(2, 6, 23, 0.6) 100%);
+      --text-primary: #e2e8f0;
+      --text-secondary: #cbd5e1;
+      --detail-bg: #1e293b;
+      --status-bg: #0f172a;
+      --badge-bg: #1e293b;
+      --badge-text: #94a3b8;
+      --btn-bg: #2c3e66;
+      --btn-hover: #3b4e7a;
+      --shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5);
+      --history-hover: #334155;
+      --border-light: #334155;
+    }
+
+    body {
+      background: linear-gradient(145deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    /* main container */
+    .app-container {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* main profile card */
+    .cloud-card {
+      flex: 2;
+      min-width: 300px;
+      background: var(--card-bg);
+      backdrop-filter: blur(0px);
+      border-radius: 2.5rem;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    /* history sidebar */
+    .history-panel {
+      flex: 1;
+      min-width: 260px;
+      background: var(--card-bg);
+      backdrop-filter: blur(0px);
+      border-radius: 2rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--card-border);
+      padding: 1.2rem;
+      height: fit-content;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.5rem;
+    }
+
+    .history-header h3 {
+      font-size: 1.2rem;
+      color: var(--text-primary);
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 500;
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+    }
+
+    .clear-btn:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      background: var(--detail-bg);
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    .history-item:hover {
+      background: var(--history-hover);
+      transform: translateX(2px);
+    }
+
+    .history-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .history-info {
+      flex: 1;
+    }
+
+    .history-name {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .history-email {
+      font-size: 0.7rem;
+      color: var(--badge-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-time {
+      font-size: 0.65rem;
+      color: var(--badge-text);
+    }
+
+    /* cloud header */
+    .cloud-header {
+      background: var(--header-bg);
+      background-image: var(--header-gradient);
+      padding: 1.2rem 1.8rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .cloud-icon {
+      font-size: 2rem;
+    }
+
+    .cloud-header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #FFFFFF, #cfe7ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .dark-toggle, .auto-toggle {
+      background: rgba(255,255,240,0.2);
+      border: none;
+      border-radius: 40px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: white;
+      font-weight: 500;
+    }
+
+    .profile-container {
+      padding: 1.8rem;
+    }
+
+    .user-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+    }
+
+    .avatar {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid white;
+      box-shadow: 0 12px 22px -10px rgba(0, 0, 0, 0.2);
+      background: #eef2f8;
+    }
+
+    .user-name {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .user-details {
+      background: var(--detail-bg);
+      padding: 1rem 1.5rem;
+      border-radius: 2rem;
+      width: 100%;
+      text-align: left;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.8rem 0;
+      flex-wrap: wrap;
+    }
+
+    .detail-emoji {
+      font-size: 1.3rem;
+      min-width: 32px;
+    }
+
+    .detail-text {
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      background: var(--btn-bg);
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      border-radius: 60px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--btn-bg);
+      color: var(--btn-bg);
+    }
+
+    body.dark .btn-outline {
+      border-color: #94a3b8;
+      color: #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: var(--btn-bg);
+      color: white;
+    }
+
+    .btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-2px);
+    }
+
+    .filter-select {
+      background: var(--detail-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 40px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .status-message {
+      background: var(--status-bg);
+      border-radius: 60px;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .counter {
+      font-size: 0.8rem;
+      background: var(--badge-bg);
+      padding: 0.2rem 0.7rem;
+      border-radius: 40px;
+      color: var(--badge-text);
+    }
+
+    footer {
+      font-size: 0.7rem;
+      text-align: center;
+      margin-top: 1rem;
+      color: var(--badge-text);
+    }
+
+    @media (max-width: 800px) {
+      .app-container { flex-direction: column; }
+      .history-panel { max-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- main profile card -->
+  <div class="cloud-card">
+    <div class="cloud-header">
+      <div class="title-group">
+        <span class="cloud-icon">☁️🌐</span>
+        <h1>Cloud<span style="font-weight:400">Profiles</span></h1>
+      </div>
+      <div class="controls">
+        <button id="darkModeToggle" class="dark-toggle">🌙 Dark</button>
+        <button id="autoRefreshToggle" class="auto-toggle">⏱️ Auto: OFF</button>
+        <span id="profileCounter" class="counter">Fetched: 0</span>
+      </div>
+    </div>
+
+    <div class="profile-container">
+      <div class="user-card">
+        <img class="avatar" id="userAvatar" alt="avatar">
+        <div class="user-name" id="userName">—</div>
+        <div class="user-details">
+          <div class="detail-row"><span class="detail-emoji">📧</span><span class="detail-text" id="userEmail">—</span></div>
+          <div class="detail-row"><span class="detail-emoji">📞</span><span class="detail-text" id="userPhone">—</span></div>
+          <div class="detail-row"><span class="detail-emoji">📍</span><span class="detail-text" id="userLocation">—</span></div>
+          <div class="detail-row"><span class="detail-emoji">🎂</span><span class="detail-text" id="userAge">—</span></div>
+        </div>
+        <div class="action-buttons">
+          <button id="refreshBtn" class="btn">🔄 New Profile</button>
+          <button id="saveProfileBtn" class="btn btn-outline">💾 Save to History</button>
+          <button id="exportJsonBtn" class="btn btn-outline">📄 Export JSON</button>
+        </div>
+        <div class="action-buttons" style="margin-top: 0;">
+          <select id="nationalitySelect" class="filter-select">
+            <option value="">🌍 Any country</option>
+            <option value="AU">🇦🇺 Australia</option>
+            <option value="BR">🇧🇷 Brazil</option>
+            <option value="CA">🇨🇦 Canada</option>
+            <option value="CH">🇨🇭 Switzerland</option>
+            <option value="DE">🇩🇪 Germany</option>
+            <option value="DK">🇩🇰 Denmark</option>
+            <option value="ES">🇪🇸 Spain</option>
+            <option value="FI">🇫🇮 Finland</option>
+            <option value="FR">🇫🇷 France</option>
+            <option value="GB">🇬🇧 United Kingdom</option>
+            <option value="IE">🇮🇪 Ireland</option>
+            <option value="IN">🇮🇳 India</option>
+            <option value="IR">🇮🇷 Iran</option>
+            <option value="MX">🇲🇽 Mexico</option>
+            <option value="NL">🇳🇱 Netherlands</option>
+            <option value="NO">🇳🇴 Norway</option>
+            <option value="NZ">🇳🇿 New Zealand</option>
+            <option value="RS">🇷🇸 Serbia</option>
+            <option value="TR">🇹🇷 Turkey</option>
+            <option value="UA">🇺🇦 Ukraine</option>
+            <option value="US">🇺🇸 United States</option>
+          </select>
+        </div>
+        <div id="statusMsg" class="status-message">✨ Cloud powered · Save profiles, filter by country</div>
+      </div>
+    </div>
+    <footer>⚡ live API: randomuser.me · saved history in browser · dark mode persists</footer>
+  </div>
+
+  <!-- history panel -->
+  <div class="history-panel">
+    <div class="history-header">
+      <h3>📚 Saved Profiles</h3>
+      <button id="clearHistoryBtn" class="clear-btn">Clear all</button>
+    </div>
+    <div id="historyList" class="history-list">
+      <div style="text-align:center; padding:1rem; color:var(--badge-text);">No saved profiles yet.<br>Click "Save to History"</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- DOM elements ----------
+  const avatarEl = document.getElementById('userAvatar');
+  const nameEl = document.getElementById('userName');
+  const emailEl = document.getElementById('userEmail');
+  const phoneEl = document.getElementById('userPhone');
+  const locationEl = document.getElementById('userLocation');
+  const ageEl = document.getElementById('userAge');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const saveBtn = document.getElementById('saveProfileBtn');
+  const exportBtn = document.getElementById('exportJsonBtn');
+  const statusMsgDiv = document.getElementById('statusMsg');
+  const nationalitySelect = document.getElementById('nationalitySelect');
+  const darkToggle = document.getElementById('darkModeToggle');
+  const autoToggle = document.getElementById('autoRefreshToggle');
+  const profileCounterSpan = document.getElementById('profileCounter');
+  const historyListDiv = document.getElementById('historyList');
+  const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+  // ---------- State ----------
+  let currentProfile = null;        // stores the last fetched user object
+  let fetchCount = 0;               // number of fetches this session
+  let autoRefreshInterval = null;
+  let autoEnabled = false;
+
+  // ---------- Load saved history from localStorage ----------
+  let savedHistory = []; // each entry: { id, name, email, avatar, timestamp, fullProfile }
+
+  function loadHistory() {
+    const stored = localStorage.getItem('cloudProfiles_history');
+    if (stored) {
+      try {
+        savedHistory = JSON.parse(stored);
+      } catch(e) { savedHistory = []; }
+    }
+    renderHistory();
+  }
+
+  function saveHistoryToLocal() {
+    localStorage.setItem('cloudProfiles_history', JSON.stringify(savedHistory));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (!historyListDiv) return;
+    if (savedHistory.length === 0) {
+      historyListDiv.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--badge-text);">No saved profiles yet.<br>Click "Save to History"</div>';
+      return;
+    }
+    historyListDiv.innerHTML = savedHistory.map(item => `
+      <div class="history-item" data-id="${item.id}">
+        <img class="history-avatar" src="${item.avatar}" alt="avatar" loading="lazy">
+        <div class="history-info">
+          <div class="history-name">${escapeHtml(item.name)}</div>
+          <div class="history-email">${escapeHtml(item.email)}</div>
+          <div class="history-time">${item.timestamp}</div>
+        </div>
+      </div>
+    `).join('');
+    // attach click events
+    document.querySelectorAll('.history-item').forEach(el => {
+      el.addEventListener('click', (e) => {
+        const id = el.dataset.id;
+        const found = savedHistory.find(p => p.id === id);
+        if (found && found.fullProfile) {
+          displayProfileFromObject(found.fullProfile);
+          statusMsgDiv.innerHTML = `📂 Loaded saved profile: ${found.name} (from history)`;
+        }
+      });
+    });
+  }
+
+  function addToHistory(profileObj) {
+    if (!profileObj) return;
+    const id = Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+    const entry = {
+      id: id,
+      name: profileObj.name,
+      email: profileObj.email,
+      avatar: profileObj.avatar,
+      timestamp: new Date().toLocaleString(),
+      fullProfile: profileObj   // store whole object for restoration
+    };
+    savedHistory.unshift(entry);
+    // keep max 30 items to avoid huge storage
+    if (savedHistory.length > 30) savedHistory.pop();
+    saveHistoryToLocal();
+    statusMsgDiv.innerHTML = `💾 Profile saved to history (${savedHistory.length} total)`;
+  }
+
+  function clearHistory() {
+    if (confirm('Delete all saved profiles?')) {
+      savedHistory = [];
+      saveHistoryToLocal();
+      statusMsgDiv.innerHTML = '🗑️ History cleared.';
+    }
+  }
+
+  // helper to escape HTML for history
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // ---------- Display profile from raw API or saved object ----------
+  function displayProfileFromObject(profile) {
+    if (!profile) return;
+    currentProfile = profile;
+    nameEl.innerText = profile.name || 'Cloud Citizen';
+    emailEl.innerText = profile.email || '—';
+    phoneEl.innerText = profile.phone || '—';
+    locationEl.innerText = profile.location || '—';
+    ageEl.innerText = profile.age || '—';
+    avatarEl.src = profile.avatar;
+    avatarEl.alt = `${profile.name}'s avatar`;
+  }
+
+  // ---------- Fetch from cloud API ----------
+  async function fetchRandomCloudProfile() {
+    // get selected nationality
+    const nat = nationalitySelect.value;
+    let url = 'https://randomuser.me/api/?inc=name,email,phone,picture,location,dob';
+    if (nat) url += `&nat=${nat}`;
+
+    // show loading
+    const wasAuto = autoEnabled;
+    if (!wasAuto) setLoadingUI(true);
+    else statusMsgDiv.innerHTML = '⏳ Auto-refresh: fetching new profile...';
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const user = data.results[0];
+
+      const fullName = `${user.name?.title || ''} ${user.name?.first || ''} ${user.name?.last || ''}`.trim();
+      const email = user.email || '';
+      const phone = user.phone || '';
+      const locationText = `${user.location?.city || ''}, ${user.location?.country || ''}`.trim() || 'unknown';
+      const ageText = user.dob?.age ? `🎂 ${user.dob.age} years old` : '🎂 age n/a';
+      const avatarUrl = user.picture?.large || user.picture?.medium || 'https://randomuser.me/api/portraits/lego/1.jpg';
+
+      const profileObj = {
+        name: fullName,
+        email: email,
+        phone: phone,
+        location: locationText,
+        age: ageText,
+        avatar: avatarUrl,
+        raw: user  // keep raw if needed later
+      };
+      currentProfile = profileObj;
+      displayProfileFromObject(profileObj);
+      fetchCount++;
+      profileCounterSpan.innerText = `Fetched: ${fetchCount}`;
+      statusMsgDiv.innerHTML = `✅ New profile from cloud ${nat ? `(${nat})` : ''} · ${new Date().toLocaleTimeString()}`;
+    } catch (err) {
+      console.error(err);
+      statusMsgDiv.innerHTML = `⚠️ Cloud error: ${err.message}. Retry or check network.`;
+      nameEl.innerText = '⚠️ Fetch failed';
+      emailEl.innerText = 'try again';
+    } finally {
+      if (!wasAuto) setLoadingUI(false);
+      else setTimeout(() => { if (autoEnabled) statusMsgDiv.innerHTML = `🔄 Auto mode ON · next in 10s`; }, 1500);
+    }
+  }
+
+  function setLoadingUI(isLoading) {
+    refreshBtn.disabled = isLoading;
+    if (isLoading) {
+      refreshBtn.innerHTML = '<span class="loader" style="display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite;"></span> Fetching';
+    } else {
+      refreshBtn.innerHTML = '🔄 New Profile';
+    }
+  }
+
+  // save current profile to history
+  function saveCurrentProfile() {
+    if (!currentProfile) {
+      statusMsgDiv.innerHTML = '⚠️ No profile loaded yet. Fetch one first.';
+      return;
+    }
+    addToHistory(currentProfile);
+  }
+
+  // export current profile as JSON
+  function exportAsJSON() {
+    if (!currentProfile) {
+      statusMsgDiv.innerHTML = '⚠️ Nothing to export. Fetch a profile first.';
+      return;
+    }
+    const dataStr = JSON.stringify(currentProfile, null, 2);
+    const blob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cloud_profile_${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    statusMsgDiv.innerHTML = '📁 Profile exported as JSON.';
+  }
+
+  // ---------- Auto refresh ----------
+  function startAutoRefresh() {
+    if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+    autoRefreshInterval = setInterval(() => {
+      if (autoEnabled) fetchRandomCloudProfile();
+    }, 10000);
+  }
+  function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+      clearInterval(autoRefreshInterval);
+      autoRefreshInterval = null;
+    }
+  }
+  function toggleAutoRefresh() {
+    autoEnabled = !autoEnabled;
+    if (autoEnabled) {
+      startAutoRefresh();
+      autoToggle.innerHTML = '⏸️ Auto: ON';
+      statusMsgDiv.innerHTML = '🔄 Auto-refresh enabled (every 10s)';
+    } else {
+      stopAutoRefresh();
+      autoToggle.innerHTML = '⏱️ Auto: OFF';
+      statusMsgDiv.innerHTML = '⏹️ Auto-refresh disabled';
+    }
+  }
+
+  // ---------- Dark mode ----------
+  function initDarkMode() {
+    const stored = localStorage.getItem('cloud_darkmode');
+    if (stored === 'dark') {
+      document.body.classList.add('dark');
+      darkToggle.innerHTML = '☀️ Light';
+    } else {
+      document.body.classList.remove('dark');
+      darkToggle.innerHTML = '🌙 Dark';
+    }
+  }
+  function toggleDarkMode() {
+    if (document.body.classList.contains('dark')) {
+      document.body.classList.remove('dark');
+      localStorage.setItem('cloud_darkmode', 'light');
+      darkToggle.innerHTML = '🌙 Dark';
+    } else {
+      document.body.classList.add('dark');
+      localStorage.setItem('cloud_darkmode', 'dark');
+      darkToggle.innerHTML = '☀️ Light';
+    }
+  }
+
+  // ---------- Event listeners ----------
+  refreshBtn.addEventListener('click', () => fetchRandomCloudProfile());
+  saveBtn.addEventListener('click', saveCurrentProfile);
+  exportBtn.addEventListener('click', exportAsJSON);
+  clearHistoryBtn.addEventListener('click', clearHistory);
+  darkToggle.addEventListener('click', toggleDarkMode);
+  autoToggle.addEventListener('click', toggleAutoRefresh);
+  nationalitySelect.addEventListener('change', () => {
+    if (!autoEnabled) fetchRandomCloudProfile();
+    else statusMsgDiv.innerHTML = '🌐 Nationality changed. Next auto-fetch will apply filter.';
+  });
+
+  // initial load
+  loadHistory();
+  initDarkMode();
+  fetchRandomCloudProfile();
+
+  // small spin keyframes (in case missing)
+  const styleSheet = document.createElement("style");
+  styleSheet.textContent = `@keyframes spin { to { transform: rotate(360deg); } } .loader { display: inline-block; animation: spin 0.7s linear infinite; }`;
+  document.head.appendChild(styleSheet);
+</script>
+</body>
+</html>
